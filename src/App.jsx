@@ -8,9 +8,11 @@ import {
   Clock,
   Flame,
   ThermometerSnowflake,
+  Lock,
 } from 'lucide-react';
 import FoodArt from './components/FoodArt';
 import RecipeModal from './components/RecipeModal';
+import PasswordGate from './components/PasswordGate';
 import {
   ADD_ONS,
   CATEGORIES,
@@ -18,7 +20,21 @@ import {
   getIngredientCount,
 } from './data/menuData';
 
+const AUTH_STORAGE_KEY = 'pawesome_cookbook_unlocked';
+
+function isInitiallyUnlocked() {
+  try {
+    return (
+      localStorage.getItem(AUTH_STORAGE_KEY) === '1' ||
+      sessionStorage.getItem(AUTH_STORAGE_KEY) === '1'
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
+  const [unlocked, setUnlocked] = useState(isInitiallyUnlocked);
   const [activeCategory, setActiveCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -84,6 +100,34 @@ export default function App() {
       return next;
     });
   };
+
+  const handleUnlock = (remember) => {
+    try {
+      if (remember) {
+        localStorage.setItem(AUTH_STORAGE_KEY, '1');
+      } else {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, '1');
+      }
+    } catch {
+      // Ignore storage errors (e.g., private browsing restrictions)
+    }
+    setUnlocked(true);
+  };
+
+  const handleLock = () => {
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setSelectedId(null);
+    setUnlocked(false);
+  };
+
+  if (!unlocked) {
+    return <PasswordGate onUnlock={handleUnlock} />;
+  }
 
   const renderCard = (item, idx) => {
     const cat = CATEGORIES.find((c) => c.id === item.category) || CATEGORIES[0];
@@ -195,27 +239,38 @@ export default function App() {
               </div>
             </div>
 
-            {/* Search bar */}
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-[#8C7B6E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search dish or ingredient…"
-                aria-label="Search dish or ingredient"
-                className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-[#E6DACB] focus:border-[#A6562E] focus:outline-none focus:ring-3 focus:ring-[#A6562E]/12 text-sm placeholder:text-[#A39386] transition-all shadow-[0_1px_2px_rgba(35,26,21,0.03)]"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#8C7B6E] hover:bg-[#F3ECE2] hover:text-[#231A15] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+            {/* Search bar + Lock button */}
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-72 md:w-80">
+                <Search className="w-4 h-4 text-[#8C7B6E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search dish or ingredient…"
+                  aria-label="Search dish or ingredient"
+                  className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-[#E6DACB] focus:border-[#A6562E] focus:outline-none focus:ring-3 focus:ring-[#A6562E]/12 text-sm placeholder:text-[#A39386] transition-all shadow-[0_1px_2px_rgba(35,26,21,0.03)]"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#8C7B6E] hover:bg-[#F3ECE2] hover:text-[#231A15] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleLock}
+                title="Lock CookBook"
+                aria-label="Lock CookBook"
+                className="shrink-0 p-2.5 rounded-2xl bg-white border border-[#E6DACB] text-[#6F5E52] hover:border-[#CBB8A3] hover:text-[#231A15] transition-colors shadow-[0_1px_2px_rgba(35,26,21,0.03)] cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
