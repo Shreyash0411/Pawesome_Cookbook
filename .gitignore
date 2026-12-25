@@ -1,0 +1,29 @@
+# Dependencies
+node_modules
+
+# Production build
+dist
+dist-ssr
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Local reference PDFs (keep private, not in repo)
+SOP & Price - Sheet1.pdf
+
