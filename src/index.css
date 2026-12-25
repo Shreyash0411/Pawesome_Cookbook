@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "Fraunces", Georgia, Cambria, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -9,6 +11,15 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, .font-display {
@@ -82,8 +93,9 @@
 }
 
 @media print {
-  body {
+  html, body {
     background: white !important;
+    color: #231A15 !important;
   }
   .no-print {
     display: none !important;
@@ -96,6 +108,8 @@
   .print-only-card {
     box-shadow: none !important;
     border: none !important;
+    background: white !important;
+    color: #231A15 !important;
     max-width: 100% !important;
     max-height: none !important;
   }
